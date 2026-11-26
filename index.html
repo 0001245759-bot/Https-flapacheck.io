@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FLAPA Check · Inspeção digital</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5a300">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FLAPA Check">
 <style>
 :root{--bg:#fff8ec;--card:#fff;--ink:#1c1a17;--mut:#6b655b;--ac:#f5a300;--ok:#1f9d55;--nc:#d93a2b;--na:#8a8478;--ln:#e8dfcf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14120f;--card:#1f1c17;--ink:#f6efe2;--mut:#a9a193;--ln:#3a342b}}
@@ -47,6 +52,7 @@ canvas{width:100%;height:110px;border:1px dashed var(--mut);border-radius:10px;t
 <nav id="nav"></nav></header>
 <main id="m"></main>
 <div class="toast" id="t"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 var $=function(s,r){return(r||document).querySelector(s)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -75,10 +81,10 @@ function demo(){var now=Date.now();
   var its=CK[e.tipo].map(function(n,i){var nc=Math.random()<.2;return{n:n,s:nc?1:0,c:nc?CR[Math.floor(Math.random()*4)]:"",obs:nc?"Anomalia registrada em campo":"",foto:""}});
   addIns(e,its,"Carlos M.",(e.meter||1000)+8,"Mina Norte","",now-d*864e5).forEach(function(n){if(d>3&&Math.random()<.7){n.st="Corrigida";n.corr="Reparo executado pela manutenção";n.ct=n.t+(Math.random()*2+.2)*864e5}})});
  save()}
-var TABS=[["inspecao","Inspeção"],["nc","Não conf."],["hist","Histórico"],["painel","Painel"],["frota","Frota"]];
+var TABS=[["inspecao","Inspeção"],["nc","Não conf."],["hist","Histórico"],["painel","Painel"],["frota","Frota"],["acesso","Acesso"]];
 function go(){var h=(location.hash||"#inspecao").slice(1);if(!TABS.some(function(t){return t[0]===h}))h="inspecao";
  $("#nav").innerHTML=TABS.map(function(t){return '<button class="'+(t[0]===h?"on":"")+'" onclick="location.hash=\''+t[0]+'\'">'+t[1]+'</button>'}).join("");
- ({inspecao:vIns,nc:vNc,hist:vHist,painel:vPainel,frota:vFrota})[h]();scrollTo(0,0)}
+ ({inspecao:vIns,nc:vNc,hist:vHist,painel:vPainel,frota:vFrota,acesso:vAcesso})[h]();scrollTo(0,0)}
 addEventListener("hashchange",go);
 function net(){var p=$("#net"),o=navigator.onLine;p.className="pill"+(o?"":" off");p.textContent=o?"● Online":"● Offline · salvo no aparelho"}
 addEventListener("online",net);addEventListener("offline",net);net();
@@ -180,6 +186,14 @@ function vFrota(){
   DB.eq.push({id:id,modelo:m,tipo:$("#a3").value,placa:$("#a4").value.trim().toUpperCase()});save();toast("Equipamento cadastrado.");vFrota()};
  $("#dm").onclick=function(){demo();toast("Exemplos carregados. Veja o Painel.");vFrota()};
  $("#rs").onclick=function(){if(this.dataset.c){DB.ins=[];DB.nc=[];save();toast("Registros apagados.");vFrota()}else{this.dataset.c=1;this.textContent="Toque de novo para confirmar"}}}
+function vAcesso(){
+ var u="https://0001245759-bot.github.io/Https-flapacheck.io/";
+ $("#m").innerHTML='<h2>Acesso ao app</h2><div class="card"><label>Link do app</label><input id="u" value="'+u+'"><br><br><div style="display:flex;gap:8px"><button class="btn s" id="cp">Copiar link</button><button class="btn g2 s" id="mk">Atualizar QR Code</button></div></div><div class="card" style="text-align:center"><div id="qr" style="display:inline-block;background:#fff;padding:14px;border-radius:12px"></div><p class="mut">Aponte a câmera do celular para abrir o app.</p></div>';
+ function mk(){var q=$("#qr");q.innerHTML="";try{new QRCode(q,{text:$("#u").value.trim(),width:240,height:240,colorDark:"#1c1a17",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){q.textContent="Não foi possível gerar o QR Code."}}
+ $("#mk").onclick=mk;$("#u").onchange=mk;
+ $("#cp").onclick=function(){try{navigator.clipboard.writeText($("#u").value).then(function(){toast("Link copiado.")},function(){$("#u").select();toast("Selecione e copie o link.")})}catch(e){$("#u").select();toast("Selecione e copie o link.")}};
+ mk()}
+if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 go();
 </script>
 </body>
