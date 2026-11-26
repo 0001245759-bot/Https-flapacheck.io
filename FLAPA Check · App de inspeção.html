@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FLAPA Check · Inspeção digital</title>
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#1c1a17;--mut:#6b655b;--ac:#f5a300;--ok:#1f9d55;--nc:#d93a2b;--na:#8a8478;--ln:#e8dfcf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14120f;--card:#1f1c17;--ink:#f6efe2;--mut:#a9a193;--ln:#3a342b}}
+:root[data-theme="dark"]{--bg:#14120f;--card:#1f1c17;--ink:#f6efe2;--mut:#a9a193;--ln:#3a342b}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:3px solid var(--ac)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;max-width:900px;margin:0 auto}
+.top b{font-size:19px}.top b span{color:var(--ac)}
+.pill{padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--ok);color:#fff}.pill.off{background:var(--nc)}
+nav{display:flex;overflow-x:auto;max-width:900px;margin:0 auto}
+nav button{flex:1;min-width:84px;min-height:48px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font-weight:700;font-size:14px;cursor:pointer;margin-bottom:-3px}
+nav button.on{color:var(--ink);border-color:var(--ink)}
+main{max-width:900px;margin:0 auto;padding:16px}
+h2{margin:4px 0 12px;font-size:22px}h3{margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--ac);color:#1c1a17;font-weight:700;font-size:16px;cursor:pointer}
+.btn.s{min-height:42px;font-size:14px;padding:0 12px}.btn.g2{background:var(--card);border:1px solid var(--ln);color:var(--ink)}.btn.w{width:100%}
+.opts{display:flex;gap:8px}.opts button{flex:1;min-height:50px;border-radius:10px;border:2px solid var(--ln);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.opts button.s0{background:var(--ok);border-color:var(--ok);color:#fff}.opts button.s1{background:var(--nc);border-color:var(--nc);color:#fff}.opts button.s2{background:var(--na);border-color:var(--na);color:#fff}
+.it{padding:12px 0;border-top:1px solid var(--ln)}.it:first-child{border:0}.it .n{font-weight:600;margin-bottom:8px}
+.ncb{display:none;margin-top:10px}.ncb.show{display:block;animation:in .3s}@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;background:var(--na);vertical-align:middle}
+.th{max-width:120px;max-height:90px;border-radius:8px;margin-top:6px;display:block}
+.warn{background:#fdecea;color:#8c1d12;border:1px solid var(--nc);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+canvas{width:100%;height:110px;border:1px dashed var(--mut);border-radius:10px;touch-action:none;background:#fff}
+.kpi{text-align:center}.kpi b{font-size:34px;color:var(--ac);display:block}.kpi span{font-size:13px;color:var(--mut)}
+.br{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.br i{display:block;height:16px;background:var(--ac);border-radius:4px;transition:width 1s;width:0}.br span{min-width:140px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.mut{color:var(--mut);font-size:13px}.hid{display:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);background:#1c1a17;color:#fff;padding:12px 18px;border-radius:12px;transition:.4s;z-index:20;max-width:90vw}.toast.on{transform:translate(-50%,0)}
+@media print{header,.noprint,.toast,body::before{display:none!important}:root{--bg:#fff;--card:#fff;--ink:#000}}
+</style>
+</head>
+<body>
+<header><div class="top"><b>FLAPA<span>Check</span></b><span class="pill" id="net">● Online</span></div>
+<nav id="nav"></nav></header>
+<main id="m"></main>
+<div class="toast" id="t"></div>
+<script>
+var $=function(s,r){return(r||document).querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var CK={maquina:["Pneus, esteiras e rodas","Fixação e parafusos","Iluminação e sinalização","Dispositivos de segurança","Sistema hidráulico (vazamentos)","Componentes elétricos","Estrutura (trincas e deformações)","Níveis de óleo e arrefecimento"],
+caminhao:["Pneus e rodas","Fixação das rodas","Iluminação e sinalização","Freios","Dispositivos de segurança","Vazamentos de óleo ou combustível","Componentes elétricos","Carroceria e basculante"]};
+var CR=["Baixa","Média","Alta","Crítica"],CC={"Baixa":"#8a8478","Média":"#c98500","Alta":"#e8731a","Crítica":"#d93a2b"},ST=["Aberta","Em manutenção","Corrigida"];
+var K="flapa_v1",DB={eq:[],ins:[],nc:[],me:""};
+try{var r=localStorage.getItem(K);if(r)DB=JSON.parse(r)}catch(e){}
+if(!DB.eq.length)DB.eq=[{id:"0412",tipo:"maquina",modelo:"Escavadeira CAT 320",placa:""},{id:"0233",tipo:"maquina",modelo:"Motoniveladora CAT 140K",placa:""},{id:"0587",tipo:"caminhao",modelo:"Scania R450 Basculante",placa:"QWE4F56"},{id:"0601",tipo:"caminhao",modelo:"Volvo FMX 460",placa:"RTY7H89"}];
+function save(){try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){toast("Sem espaço para salvar no aparelho.")}}
+function toast(x){var e=$("#t");e.textContent=x;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove("on")},2600)}
+function eq(id){return DB.eq.find(function(e){return e.id===id})||{id:id,modelo:"?",tipo:"maquina"}}
+function fd(t){return new Date(t).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}
+function tag(c){return '<span class="tag" style="background:'+(CC[c]||"#8a8478")+'">'+esc(c)+'</span>'}
+function blocked(id){return DB.nc.some(function(n){return n.eqId===id&&n.imp&&n.st!=="Corrigida"})}
+function addIns(e,its,insp,meter,loc,sig,t){
+ var id="I"+t+Math.random().toString(36).slice(2,5),imp=false,out=[];
+ its.forEach(function(x){if(x.s!==1)return;
+  var prev=DB.nc.filter(function(n){return n.eqId===e.id&&n.item===x.n}).length;
+  var n={id:"N"+t+out.length+Math.random().toString(36).slice(2,5),insId:id,eqId:e.id,item:x.n,crit:x.c,obs:x.obs,foto:x.foto,t:t,st:"Aberta",corr:"",ct:0,reinc:prev>0,imp:x.c==="Crítica"};
+  if(n.imp)imp=true;out.push(n);DB.nc.push(n)});
+ DB.ins.push({id:id,eqId:e.id,t:t,insp:insp,meter:meter,loc:loc,items:its,sig:sig,imp:imp});
+ if(meter)e.meter=meter;return out}
+function demo(){var now=Date.now();
+ for(var d=13;d>=0;d--)DB.eq.forEach(function(e,k){if((d+k)%3)return;
+  var its=CK[e.tipo].map(function(n,i){var nc=Math.random()<.2;return{n:n,s:nc?1:0,c:nc?CR[Math.floor(Math.random()*4)]:"",obs:nc?"Anomalia registrada em campo":"",foto:""}});
+  addIns(e,its,"Carlos M.",(e.meter||1000)+8,"Mina Norte","",now-d*864e5).forEach(function(n){if(d>3&&Math.random()<.7){n.st="Corrigida";n.corr="Reparo executado pela manutenção";n.ct=n.t+(Math.random()*2+.2)*864e5}})});
+ save()}
+var TABS=[["inspecao","Inspeção"],["nc","Não conf."],["hist","Histórico"],["painel","Painel"],["frota","Frota"]];
+function go(){var h=(location.hash||"#inspecao").slice(1);if(!TABS.some(function(t){return t[0]===h}))h="inspecao";
+ $("#nav").innerHTML=TABS.map(function(t){return '<button class="'+(t[0]===h?"on":"")+'" onclick="location.hash=\''+t[0]+'\'">'+t[1]+'</button>'}).join("");
+ ({inspecao:vIns,nc:vNc,hist:vHist,painel:vPainel,frota:vFrota})[h]();scrollTo(0,0)}
+addEventListener("hashchange",go);
+function net(){var p=$("#net"),o=navigator.onLine;p.className="pill"+(o?"":" off");p.textContent=o?"● Online":"● Offline · salvo no aparelho"}
+addEventListener("online",net);addEventListener("offline",net);net();
+
+/* ---------- Inspeção ---------- */
+var cur=null,sigOk=false;
+function shrink(file,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.55))};im.src=fr.result};fr.readAsDataURL(file)}
+function vIns(){
+ $("#m").innerHTML='<h2>Nova inspeção</h2><div class="card"><label>Código QR, frota ou placa</label><input id="cod" placeholder="Digite ou escaneie" autocomplete="off"><label>Equipamento</label><select id="eq"><option value="">Selecione...</option>'+DB.eq.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.id)+' · '+esc(e.modelo)+(e.placa?" · "+esc(e.placa):"")+'</option>'}).join("")+'</select><div id="wb"></div>'+
+ '<div class="g"><div><label>Inspetor</label><input id="insp" value="'+esc(DB.me)+'"></div><div><label id="ml">Horímetro</label><input id="meter" type="number" inputmode="decimal"></div><div><label>Local ou frente</label><input id="loc"></div></div></div><div id="its"></div>';
+ $("#cod").oninput=function(){var v=this.value.trim().toLowerCase(),e=DB.eq.find(function(x){return x.id.toLowerCase()===v||(x.placa||"").toLowerCase()===v});if(e){$("#eq").value=e.id;pick()}};
+ $("#eq").onchange=pick;cur=null;sigOk=false}
+function pick(){
+ var e=eq($("#eq").value),box=$("#its");if(!$("#eq").value){box.innerHTML="";return}
+ $("#ml").textContent=e.tipo==="caminhao"?"Quilometragem (km)":"Horímetro (h)";$("#meter").placeholder=e.meter?"Último: "+e.meter:"";
+ $("#wb").innerHTML=blocked(e.id)?'<div class="warn">⛔ Este equipamento tem não conformidade crítica em aberto e não deve operar.</div>':"";
+ cur=CK[e.tipo].map(function(n){return{n:n,s:-1,c:"Média",obs:"",foto:""}});
+ var h='<div class="card">';
+ cur.forEach(function(x,i){var rc=DB.nc.filter(function(n){return n.eqId===e.id&&n.item===x.n}).length;
+  h+='<div class="it" data-i="'+i+'"><div class="n">'+esc(x.n)+(rc?' <span class="tag" style="background:#8e44ad">↻ já falhou '+rc+'×</span>':"")+'</div><div class="opts"><button data-s="0">Conforme</button><button data-s="1">Não conf.</button><button data-s="2">N/A</button></div>'+
+  '<div class="ncb"><label>Criticidade</label><select class="cr">'+CR.map(function(c){return '<option'+(c==="Média"?" selected":"")+'>'+c+'</option>'}).join("")+'</select><label>Observação</label><input class="ob" placeholder="Descreva a anomalia"><label>Foto da evidência</label><input class="fo" type="file" accept="image/*" capture="environment"><img class="th hid"></div></div>'});
+ h+='</div><div class="card"><b>Assinatura do responsável</b><canvas id="sg" width="600" height="180"></canvas><button class="btn g2 s" id="cl">Limpar</button></div><button class="btn w" id="sv">Salvar inspeção</button>';
+ box.innerHTML=h;
+ box.querySelectorAll(".it").forEach(function(el){var i=+el.dataset.i;
+  el.querySelectorAll(".opts button").forEach(function(b){b.onclick=function(){cur[i].s=+b.dataset.s;el.querySelectorAll(".opts button").forEach(function(k){k.className=k===b?"s"+k.dataset.s:""});$(".ncb",el).classList.toggle("show",cur[i].s===1)}});
+  $(".cr",el).onchange=function(){cur[i].c=this.value};$(".ob",el).oninput=function(){cur[i].obs=this.value};
+  $(".fo",el).onchange=function(){var f=this.files[0];if(!f)return;shrink(f,function(d){cur[i].foto=d;var im=$(".th",el);im.src=d;im.classList.remove("hid")})}});
+ var c=$("#sg"),g=c.getContext("2d"),dr=false;g.fillStyle="#fff";g.fillRect(0,0,600,180);g.lineWidth=3;g.lineCap="round";g.strokeStyle="#1c1a17";sigOk=false;
+ function p(ev){var r=c.getBoundingClientRect();return[(ev.clientX-r.left)*600/r.width,(ev.clientY-r.top)*180/r.height]}
+ c.onpointerdown=function(ev){dr=true;sigOk=true;var q=p(ev);g.beginPath();g.moveTo(q[0],q[1]);c.setPointerCapture(ev.pointerId)};
+ c.onpointermove=function(ev){if(!dr)return;var q=p(ev);g.lineTo(q[0],q[1]);g.stroke()};c.onpointerup=function(){dr=false};
+ $("#cl").onclick=function(){g.fillStyle="#fff";g.fillRect(0,0,600,180);sigOk=false};
+ $("#sv").onclick=function(){
+  var insp=$("#insp").value.trim();if(!insp){toast("Informe o inspetor.");return}
+  var un=cur.filter(function(x){return x.s<0}).length;if(un){toast("Faltam "+un+" item(ns) a marcar.");return}
+  if(cur.some(function(x){return x.s===1&&!x.obs.trim()&&!x.foto})){toast("Não conformidade precisa de observação ou foto.");return}
+  if(!sigOk){toast("Assine para validar a inspeção.");return}
+  DB.me=insp;var ncs=addIns(e,cur,insp,+$("#meter").value||0,$("#loc").value.trim(),c.toDataURL("image/jpeg",.6),Date.now());save();
+  toast(ncs.length?ncs.length+" não conformidade(s) registrada(s).":"Inspeção salva. Equipamento conforme.");
+  report(DB.ins[DB.ins.length-1].id)}}
+
+/* ---------- Relatório ---------- */
+function report(id){
+ var i=DB.ins.find(function(x){return x.id===id}),e=eq(i.eqId),nc=i.items.filter(function(x){return x.s===1}).length,L=["Conforme","Não conforme","N/A"],C=["#1f9d55","#d93a2b","#8a8478"];
+ var h='<div class="noprint" style="display:flex;gap:8px;margin-bottom:12px"><button class="btn g2 s" onclick="history.back()">‹ Voltar</button><button class="btn s" onclick="try{print()}catch(e){toast(\'Impressão indisponível aqui\')}">🖨 Imprimir</button></div>'+
+ '<div class="card"><h2>Relatório de inspeção</h2><div class="row"><span>Equipamento</span><b>'+esc(e.id)+' · '+esc(e.modelo)+'</b></div><div class="row"><span>Data</span><b>'+fd(i.t)+'</b></div><div class="row"><span>Inspetor</span><b>'+esc(i.insp)+'</b></div>'+
+ '<div class="row"><span>'+(e.tipo==="caminhao"?"Km":"Horímetro")+'</span><b>'+esc(i.meter||"-")+'</b></div><div class="row"><span>Local</span><b>'+esc(i.loc||"-")+'</b></div><br>';
+ i.items.forEach(function(x){h+='<div class="row"><span>'+esc(x.n)+(x.s===1?'<br><span class="mut">'+esc(x.obs)+'</span>':"")+'</span><span style="text-align:right"><span class="tag" style="background:'+C[x.s]+'">'+L[x.s]+'</span>'+(x.s===1?" "+tag(x.c):"")+(x.foto?'<img class="th" style="margin-left:auto" src="'+x.foto+'">':"")+'</span></div>'});
+ h+='<p><b>Resultado:</b> '+(i.imp?'<span style="color:var(--nc)">⛔ Equipamento impedido de operar até correção.</span>':nc?'⚠️ '+nc+' não conformidade(s) enviada(s) à manutenção.':'✅ Equipamento liberado para operação.')+'</p>'+(i.sig?'<img src="'+i.sig+'" style="max-width:240px;border-bottom:1px solid var(--ink)"><div class="mut">Assinatura eletrônica · '+esc(i.insp)+' · '+fd(i.t)+'</div>':"")+'<div class="mut">Registro nº '+esc(i.id)+'</div></div>';
+ $("#m").innerHTML=h;scrollTo(0,0)}
+
+/* ---------- Não conformidades ---------- */
+var fst="Abertas";
+function vNc(){
+ var l=DB.nc.filter(function(n){return fst==="Todas"||(fst==="Abertas"?n.st!=="Corrigida":n.st==="Corrigida")}).sort(function(a,b){return CR.indexOf(b.crit)-CR.indexOf(a.crit)||b.t-a.t});
+ var h='<h2>Não conformidades</h2><select id="f" style="margin-bottom:12px">'+["Abertas","Corrigidas","Todas"].map(function(x){return '<option'+(x===fst?" selected":"")+'>'+x+'</option>'}).join("")+'</select>';
+ if(!l.length)h+='<div class="card mut">Nenhum registro neste filtro.</div>';
+ l.forEach(function(n){var e=eq(n.eqId);
+  h+='<div class="card"><div class="row" style="border:0"><b>'+esc(n.eqId)+' · '+esc(e.modelo)+'</b><span>'+tag(n.crit)+(n.reinc?' <span class="tag" style="background:#8e44ad">↻ reincidente</span>':"")+'</span></div><div><b>'+esc(n.item)+'</b></div><div class="mut">'+esc(n.obs)+' · '+fd(n.t)+' · '+n.st+(n.imp&&n.st!=="Corrigida"?" · ⛔ impede uso":"")+'</div>'+(n.foto?'<img class="th" src="'+n.foto+'">':"")+
+  (n.st==="Aberta"?'<br><button class="btn s" data-a="send" data-id="'+n.id+'">Enviar à manutenção</button>':"")+
+  (n.st==="Em manutenção"?'<label>Correção realizada</label><textarea id="c'+n.id+'" rows="2"></textarea><br><button class="btn s" data-a="fix" data-id="'+n.id+'">Registrar correção</button>':"")+
+  (n.st==="Corrigida"?'<div class="mut">✔ '+esc(n.corr)+' · '+fd(n.ct)+'</div>':"")+'</div>'});
+ $("#m").innerHTML=h;$("#f").onchange=function(){fst=this.value;vNc()};
+ document.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var n=DB.nc.find(function(x){return x.id===b.dataset.id});
+  if(b.dataset.a==="send")n.st="Em manutenção";else{var t=$("#c"+n.id).value.trim();if(!t){toast("Descreva a correção.");return}n.st="Corrigida";n.corr=t;n.ct=Date.now()}
+  save();toast("Status atualizado.");vNc()}})}
+
+/* ---------- Histórico ---------- */
+var hf="";
+function vHist(){
+ var l=DB.ins.filter(function(i){return!hf||i.eqId===hf}).sort(function(a,b){return b.t-a.t});
+ var h='<h2>Histórico</h2><select id="f" style="margin-bottom:12px"><option value="">Todos os equipamentos</option>'+DB.eq.map(function(e){return '<option value="'+esc(e.id)+'"'+(e.id===hf?" selected":"")+'>'+esc(e.id)+' · '+esc(e.modelo)+'</option>'}).join("")+'</select>';
+ if(!l.length)h+='<div class="card mut">Nenhuma inspeção ainda. Faça a primeira na aba Inspeção ou carregue exemplos na aba Frota.</div>';
+ l.slice(0,60).forEach(function(i){var n=i.items.filter(function(x){return x.s===1}).length;
+  h+='<div class="card" style="cursor:pointer" data-id="'+i.id+'"><div class="row" style="border:0"><b>'+esc(i.eqId)+' · '+esc(eq(i.eqId).modelo)+'</b><span class="tag" style="background:'+(i.imp?"#d93a2b":n?"#c98500":"#1f9d55")+'">'+(i.imp?"Crítica":n?n+" NC":"Conforme")+'</span></div><div class="mut">'+fd(i.t)+' · '+esc(i.insp)+'</div></div>'});
+ $("#m").innerHTML=h;$("#f").onchange=function(){hf=this.value;vHist()};
+ document.querySelectorAll("[data-id]").forEach(function(c){c.onclick=function(){history.pushState(null,"","#hist");report(c.dataset.id)}})}
+addEventListener("popstate",go);
+
+/* ---------- Painel ---------- */
+function vPainel(){
+ var T=DB.ins.length,N=DB.nc.length,F=DB.nc.filter(function(n){return n.st==="Corrigida"}),R=DB.nc.filter(function(n){return n.reinc}).length;
+ var tm=F.length?F.reduce(function(s,n){return s+(n.ct-n.t)},0)/F.length/36e5:0;
+ function k(v,l){return '<div class="card kpi"><b>'+v+'</b><span>'+l+'</span></div>'}
+ function bars(map){var a=Object.keys(map).map(function(x){return[x,map[x]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,6),mx=a.length?a[0][1]:1;
+  return a.length?a.map(function(x){return '<div class="br"><span>'+esc(x[0])+'</span><i data-w="'+x[1]/mx*100+'"></i><b>'+x[1]+'</b></div>'}).join(""):'<div class="mut">Sem dados.</div>'}
+ var bi={},be={};DB.nc.forEach(function(n){bi[n.item]=(bi[n.item]||0)+1;be[n.eqId+" · "+eq(n.eqId).modelo]=(be[n.eqId+" · "+eq(n.eqId).modelo]||0)+1});
+ var rec={};DB.nc.filter(function(n){return n.reinc}).forEach(function(n){var q=n.eqId+" · "+n.item;rec[q]=(rec[q]||0)+1});
+ $("#m").innerHTML='<h2>Indicadores</h2><div class="g">'+k(T,"inspeções")+k(N,"não conformidades")+k(N?Math.round(F.length/N*100)+"%":"-","corrigidas")+k(DB.eq.filter(function(e){return blocked(e.id)}).length,"equipamentos impedidos")+k(R,"reincidências")+k(F.length?tm.toFixed(1)+" h":"-","tempo médio de correção")+'</div>'+
+ '<div class="card"><h3>Itens com mais falhas</h3>'+bars(bi)+'</div><div class="card"><h3>Equipamentos com mais falhas</h3>'+bars(be)+'</div><div class="card"><h3>Falhas reincidentes</h3>'+bars(rec)+'</div>';
+ setTimeout(function(){document.querySelectorAll("[data-w]").forEach(function(i){i.style.width=i.dataset.w*.55+"%"})},30)}
+
+/* ---------- Frota ---------- */
+function vFrota(){
+ $("#m").innerHTML='<h2>Frota</h2>'+DB.eq.map(function(e){return '<div class="card"><div class="row" style="border:0"><b>'+esc(e.id)+' · '+esc(e.modelo)+'</b>'+(blocked(e.id)?'<span class="tag" style="background:#d93a2b">⛔ impedido</span>':"")+'</div><div class="mut">'+(e.tipo==="caminhao"?"Caminhão":"Máquina")+(e.placa?" · "+esc(e.placa):"")+(e.meter?" · "+e.meter+(e.tipo==="caminhao"?" km":" h"):"")+'</div></div>'}).join("")+
+ '<div class="card"><h3>Cadastrar equipamento</h3><label>Número de frota</label><input id="a1"><label>Modelo e fabricante</label><input id="a2"><label>Tipo</label><select id="a3"><option value="maquina">Máquina</option><option value="caminhao">Caminhão</option></select><label>Placa (opcional)</label><input id="a4"><br><br><button class="btn w" id="ad">Adicionar</button></div>'+
+ '<div class="card"><h3>Dados</h3><p class="mut">Os registros ficam salvos neste aparelho e funcionam sem internet.</p><button class="btn g2 s" id="dm">Carregar exemplos</button> <button class="btn g2 s" id="rs">Apagar tudo</button></div>';
+ $("#ad").onclick=function(){var id=$("#a1").value.trim(),m=$("#a2").value.trim();if(!id||!m){toast("Informe frota e modelo.");return}if(DB.eq.some(function(e){return e.id===id})){toast("Esta frota já existe.");return}
+  DB.eq.push({id:id,modelo:m,tipo:$("#a3").value,placa:$("#a4").value.trim().toUpperCase()});save();toast("Equipamento cadastrado.");vFrota()};
+ $("#dm").onclick=function(){demo();toast("Exemplos carregados. Veja o Painel.");vFrota()};
+ $("#rs").onclick=function(){if(this.dataset.c){DB.ins=[];DB.nc=[];save();toast("Registros apagados.");vFrota()}else{this.dataset.c=1;this.textContent="Toque de novo para confirmar"}}}
+go();
+</script>
+</body>
+</html>
